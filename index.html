@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hangul Vowel Card Flasher</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        text-align: center;
+        margin: 0;
+        padding: 50px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        color: #333;
+      }
+      h1 {
+        font-size: 2.5em;
+        margin-bottom: 30px;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+      }
+      .card {
+        font-size: 72px;
+        margin: 20px auto;
+        border: none;
+        border-radius: 15px;
+        padding: 40px;
+        width: 250px;
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(145deg, #ffffff, #e6e6e6);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        animation: fadeIn 0.5s ease-in;
+      }
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .button-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0;
+      }
+      button {
+        margin: 5px;
+        padding: 12px 24px;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      button::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.2);
+        transition: left 0.3s ease;
+      }
+      button:hover::before {
+        left: 100%;
+      }
+      #moveBtn {
+        background-color: #4caf50;
+        color: white;
+      }
+      #backBtn {
+        background-color: #f44336;
+        color: white;
+      }
+      #timerBtn {
+        background-color: #2196f3;
+        color: white;
+      }
+      #shuffleBtn {
+        background-color: #ff9800;
+        color: white;
+      }
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+      #timerDisplay {
+        font-size: 18px;
+        margin-top: 20px;
+        padding: 10px;
+        background-color: rgba(255, 255, 255, 0.8);
+        border-radius: 8px;
+        display: inline-block;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      @media (max-width: 600px) {
+        .card {
+          width: 200px;
+          height: 140px;
+          font-size: 60px;
+        }
+        h1 {
+          font-size: 2em;
+        }
+        button {
+          padding: 10px 20px;
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Hangul Vowel Card Flasher</h1>
+    <div class="card" id="display"></div>
+    <div class="button-container">
+      <button id="moveBtn">Move</button>
+      <button id="backBtn">Back</button>
+      <button id="timerBtn">Activate Timer</button>
+      <button id="shuffleBtn">Shuffle</button>
+    </div>
+    <div id="timerDisplay">Timer inactive</div>
+
+    <script>
+      let vowels = ["ㅏ", "ㅑ", "ㅓ", "ㅕ", "ㅗ", "ㅛ", "ㅜ", "ㅠ", "ㅡ", "ㅣ"];
+      let currentIndex = 0;
+      const display = document.getElementById("display");
+      const moveBtn = document.getElementById("moveBtn");
+      const backBtn = document.getElementById("backBtn");
+      const timerBtn = document.getElementById("timerBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const timerDisplay = document.getElementById("timerDisplay");
+      let timerInterval;
+      let timeLeft = 5;
+      let timerActive = false;
+
+      // Function to shuffle array (Fisher-Yates algorithm)
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      // Function to update display
+      function updateDisplay() {
+        display.textContent = vowels[currentIndex];
+        if (timerActive) {
+          timeLeft = 5; // Reset timer on manual change if active
+          updateTimerDisplay();
+        }
+      }
+
+      // Function to update timer display
+      function updateTimerDisplay() {
+        if (timerActive) {
+          timerDisplay.textContent = `Next card in: ${timeLeft}s`;
+        } else {
+          timerDisplay.textContent = "Timer inactive";
+        }
+      }
+
+      // Auto-move function (called every second if active)
+      function autoMove() {
+        if (timerActive) {
+          timeLeft--;
+          updateTimerDisplay();
+          if (timeLeft <= 0) {
+            currentIndex = (currentIndex + 1) % vowels.length;
+            updateDisplay();
+          }
+        }
+      }
+
+      // Timer button: Toggle timer on/off
+      timerBtn.addEventListener("click", () => {
+        timerActive = !timerActive;
+        if (timerActive) {
+          timerBtn.textContent = "Deactivate Timer";
+          timeLeft = 5; // Start fresh
+          updateTimerDisplay();
+        } else {
+          timerBtn.textContent = "Activate Timer";
+          updateTimerDisplay();
+        }
+      });
+
+      // Shuffle button: Randomize vowel order
+      shuffleBtn.addEventListener("click", () => {
+        shuffleArray(vowels);
+        currentIndex = 0; // Reset to first in new order
+        updateDisplay();
+      });
+
+      // Move button: Go to next vowel
+      moveBtn.addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % vowels.length;
+        updateDisplay();
+      });
+
+      // Back button: Go to previous vowel
+      backBtn.addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + vowels.length) % vowels.length;
+        updateDisplay();
+      });
+
+      // Start the interval (but it only acts if timerActive is true)
+      timerInterval = setInterval(autoMove, 1000);
+
+      // Initialize with first vowel
+      updateDisplay();
+    </script>
+  </body>
+</html>
